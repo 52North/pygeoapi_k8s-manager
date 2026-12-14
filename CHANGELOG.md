@@ -7,9 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32] - 2026-12-14
+
 ### Changed
 
+- Upgraded pygeoapi 0.24.0 → 0.25.0.
+- Updated locked dependencies, incl.
+  - babel 2.19.0,
+  - certifi 2026.11.20,
+  - dateparser 1.5.1,
+  - filelock 4.5.3,
+  - idna 3.22,
+  - pydantic 2.14.4,
+  - pyyaml 6.0.4,
+  - sqlalchemy 2.1.10,
+  - coverage 7.18.0 (dev) and
+  - ruff 0.17.7 (dev).
 - CI: GitHub Actions workflows declare explicit, minimal `permissions`.
+- CI: astral-sh/setup-uv v10.3.2 → v10.4.2.
 
 ## [0.31] - 2026-11-03
 
@@ -496,7 +511,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mitigated CVEs of the base image OS.
 
-[Unreleased]: https://github.com/52North/pygeoapi_k8s-manager/compare/v0.31...HEAD
+[Unreleased]: https://github.com/52North/pygeoapi_k8s-manager/compare/v0.32...HEAD
+[0.32]: https://github.com/52North/pygeoapi_k8s-manager/compare/v0.31...v0.32
 [0.31]: https://github.com/52North/pygeoapi_k8s-manager/compare/v0.30...v0.31
 [0.30]: https://github.com/52North/pygeoapi_k8s-manager/compare/v0.29...v0.30
 [0.29]: https://github.com/52North/pygeoapi_k8s-manager/compare/v0.28...v0.29
