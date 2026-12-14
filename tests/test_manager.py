@@ -957,3 +957,27 @@ def test_create_job_body_invalid_parameters_json_is_left_unmasked(job_id, proces
     job = create_job_body(p, job_id, {}, False)
 
     assert job.metadata.annotations[format_annotation_key("parameters")] == "not-json{"
+
+
+def test_delete_job_success(manager, job_id):
+    manager.batch_v1 = MagicMock()
+    assert manager.delete_job(job_id) is True
+    manager.batch_v1.delete_namespaced_job.assert_called_once_with(
+        name=format_job_name(job_id=job_id),
+        namespace=manager.namespace,
+        propagation_policy="Background",
+    )
+
+
+def test_delete_job_not_found_raises(manager, job_id):
+    manager.batch_v1 = MagicMock()
+    manager.batch_v1.delete_namespaced_job.side_effect = ApiException(status=404)
+    with pytest.raises(JobNotFoundError):
+        manager.delete_job(job_id)
+
+
+def test_delete_job_other_api_error_is_re_raised(manager, job_id):
+    manager.batch_v1 = MagicMock()
+    manager.batch_v1.delete_namespaced_job.side_effect = ApiException(status=500)
+    with pytest.raises(ApiException):
+        manager.delete_job(job_id)

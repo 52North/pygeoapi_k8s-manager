@@ -361,6 +361,26 @@ class KubernetesManager(BaseManager):
                 )
             return (mimetype, json.loads(value) if mimetype == "application/json" else value)
 
+    def delete_job(self, job_id: str) -> bool:
+        """
+        Deletes a job and its associated pods from Kubernetes.
+
+        :param job_id: job identifier
+        :returns: `True` if deleted
+        :raises: JobNotFoundError if the job does not exist
+        """
+        try:
+            self.batch_v1.delete_namespaced_job(
+                name=format_job_name(job_id=job_id),
+                namespace=self.namespace,
+                propagation_policy="Background",
+            )
+            return True
+        except ApiException as e:
+            if e.status == HTTPStatus.NOT_FOUND:
+                raise JobNotFoundError(f"Job with id '{job_id}' not found.") from e
+            raise
+
     def _execute_handler_sync(
         self,
         p: BaseProcessor,  # EHJ: why BaseProcessor here, if it is passed directly into a
