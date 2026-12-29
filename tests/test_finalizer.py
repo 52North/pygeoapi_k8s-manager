@@ -34,9 +34,11 @@ import pytest
 from boto3.session import Session
 from botocore.exceptions import ClientError
 from kubernetes.client import (
+    V1Container,
     V1ObjectMeta,
     V1Pod,
     V1PodList,
+    V1PodSpec,
     V1PodStatus,
 )
 from kubernetes.client.rest import ApiException
@@ -90,7 +92,7 @@ def test_check_s3_log_upload_variables(finalizer):
     os.environ.pop("PYGEOAPI_K8S_MANAGER_FINALIZER_BUCKET_PATH_PREFIX", None)
 
 
-def test_kubernetes_finalizer_handle_job_ended_event_removes_finalizer_if_no_logs_found(finalizer):
+def test_kubernetes_finalizer_handle_job_ended_event_removes_finalizer_if_no_logs_found(finalizer, caplog):
     k8s_core_api = MagicMock()
     k8s_core_api.read_namespaced_pod_log.return_value = None
     patched_pod = MagicMock()
@@ -102,13 +104,14 @@ def test_kubernetes_finalizer_handle_job_ended_event_removes_finalizer_if_no_log
     )
     test_job = MagicMock()
     test_job.metadata.name = "test-job"
-    test_container = MagicMock()
-    test_container.name = "test-container"
-    test_pod = MagicMock()
-    test_pod.metadata.name = "test-pod"
-    test_pod.metadata.namespace = "test-namespace"
-    test_pod.metadata.finalizers = ["not-my-finalizer", format_log_finalizer()]
-    test_pod.spec.containers = [test_container]
+    test_pod = V1Pod(
+        metadata=V1ObjectMeta(
+            name="test-pod",
+            namespace="test-namespace",
+            finalizers=["not-my-finalizer", format_log_finalizer()],
+        ),
+        spec=V1PodSpec(containers=[V1Container(name="test-container")]),
+    )
     k8s_core_api.list_namespaced_pod.return_value = V1PodList(items=[test_pod])
     finalizer.is_upload_logs_to_s3 = False
 
@@ -124,6 +127,7 @@ def test_kubernetes_finalizer_handle_job_ended_event_removes_finalizer_if_no_log
         mocked_upload_logs_to_s3.assert_not_called()
         k8s_core_api.patch_namespaced_pod_with_http_info.assert_called_once()
         assert test_pod.metadata.finalizers == ["not-my-finalizer"]
+        assert "Could not retrieve logs for pod 'test-pod'" in caplog.text
 
 
 @pytest.fixture()
