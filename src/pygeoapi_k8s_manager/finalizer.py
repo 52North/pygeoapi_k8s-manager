@@ -188,7 +188,7 @@ class KubernetesFinalizerController:
             return
         logs = get_logs_for_pod(pod, k8s_core_api)
         if logs is None or len(logs) == 0:
-            LOGGER.error(f"Could not retrieve logs for pod '{pod.name}'")
+            LOGGER.error(f"Could not retrieve logs for pod '{pod.metadata.name}'")
         else:
             # document results
             self.add_result_annotations_to_job(job, logs, k8s_batch_api)
