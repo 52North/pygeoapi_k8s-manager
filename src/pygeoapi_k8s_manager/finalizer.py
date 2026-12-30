@@ -291,6 +291,14 @@ class KubernetesFinalizerController:
     def get_job_name_from(self, pod: V1Pod) -> str:
         job_name = None if not pod.metadata.labels else pod.metadata.labels.get("job-name")
         if job_name is None:
-            LOGGER.error(f"Job name label not found in pod metadata: '{pod.metadata}'. Using millis of start time.")
-            job_name = f"pygeoapi-job-{uuid.UUID(int=int(pod.status.start_time.timestamp()))}"
+            if pod.status and pod.status.start_time is not None:
+                LOGGER.error(f"Job name label not found in pod metadata: '{pod.metadata}'. Using start time.")
+                job_name = f"pygeoapi-job-{uuid.UUID(int=int(pod.status.start_time.timestamp()))}"
+            else:
+                fallback = pod.metadata.uid or pod.metadata.name or uuid.uuid4()
+                LOGGER.error(
+                    f"Job name label and start time not found in pod metadata: '{pod.metadata}'. "
+                    f"Using fallback '{fallback}'."
+                )
+                job_name = f"pygeoapi-job-{fallback}"
         return job_name

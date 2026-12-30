@@ -143,6 +143,23 @@ def test_get_job_name_returns_alternative_job_name(finalizer):
     assert finalizer.get_job_name_from(test_pod) == "pygeoapi-job-00000000-0000-0000-0000-00000000a8c0"
 
 
+def test_get_job_name_handles_missing_start_time(finalizer):
+    pod_with_uid = V1Pod(
+        metadata=V1ObjectMeta(uid="pod-uid-123", name="pod-name"),
+        status=V1PodStatus(start_time=None),
+    )
+    assert finalizer.get_job_name_from(pod_with_uid) == "pygeoapi-job-pod-uid-123"
+
+    pod_with_name = V1Pod(
+        metadata=V1ObjectMeta(name="pod-only-name"),
+        status=None,
+    )
+    assert finalizer.get_job_name_from(pod_with_name) == "pygeoapi-job-pod-only-name"
+
+    bare_pod = V1Pod(metadata=V1ObjectMeta(), status=None)
+    assert finalizer.get_job_name_from(bare_pod).startswith("pygeoapi-job-")
+
+
 @pytest.fixture()
 def s3_endpoint_url():
     return "test-endpoint-url"
