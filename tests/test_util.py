@@ -131,6 +131,11 @@ def test_job_id_from_job_name_with_false_name():
     assert job_id_from_job_name("job-test") == "job-test"
 
 
+def test_job_id_from_job_name_only_strips_leading_prefix():
+    assert job_id_from_job_name("pygeoapi-job-pygeoapi-job-123") == "pygeoapi-job-123"
+    assert job_id_from_job_name("run-pygeoapi-job-42") == "run-pygeoapi-job-42"
+
+
 def test_job_status_from_k8s_status_succeeded():
     job_status = V1JobStatus()
     job_status.succeeded = 1
