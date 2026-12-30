@@ -111,7 +111,7 @@ def is_k8s_job_name(job_name: str) -> bool:
 
 
 def job_id_from_job_name(job_name: str) -> str:
-    return job_name.replace(_JOB_NAME_PREFIX, "")
+    return job_name.removeprefix(_JOB_NAME_PREFIX)
 
 
 def job_status_from_k8s(status: V1JobStatus) -> JobStatus:
