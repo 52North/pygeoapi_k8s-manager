@@ -228,6 +228,16 @@ def test_validate_process_inputs_allows_undeclared_keys(declared_inputs):
     validate_process_inputs({"name": "x", "extra": "anything"}, declared_inputs, skip_keys=frozenset({"token"}))
 
 
+def test_validate_process_inputs_empty_list_respects_min_occurs():
+    declared = {
+        "required_tags": {"schema": {"type": "string"}, "minOccurs": 1, "maxOccurs": 5},
+        "optional_tags": {"schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 5},
+    }
+    validate_process_inputs({"required_tags": ["a"], "optional_tags": []}, declared)
+    with pytest.raises(ProcessorClientError, match=r"Input 'required_tags' requires at least 1 value\(s\), got 0"):
+        validate_process_inputs({"required_tags": []}, declared)
+
+
 def _container(name):
     container = MagicMock()
     container.name = name

@@ -205,6 +205,11 @@ def validate_process_inputs(
             items = value
         else:
             items = [value]
+        min_occurs = declaration.get("minOccurs", 1)
+        if len(items) < min_occurs:
+            raise ProcessorClientError(
+                user_msg=f"Input '{name}' requires at least {min_occurs} value(s), got {len(items)}"
+            )
         for item in items:
             if not _value_matches_schema_type(item, schema_type):
                 raise ProcessorClientError(
